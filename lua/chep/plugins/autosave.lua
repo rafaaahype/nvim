@@ -5,13 +5,10 @@ return {
       enabled = true, 
       trigger_events = { "InsertLeave", "TextChanged" },
       condition = function(buf)
-        local fn = vim.fn
-        local utils = require("auto-save.utils.data")
-
-        if fn.getbufvar(buf, "&buftype") ~= "" then
-          return false
-        end
-        return true
+        return vim.bo[buf].buftype == ""
+          and vim.bo[buf].modifiable
+          and not vim.bo[buf].readonly
+          and vim.api.nvim_buf_get_name(buf) ~= ""
       end,
       write_all_buffers = false,
       debounce_delay = 135, 

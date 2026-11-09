@@ -13,6 +13,7 @@ return {
     require("mason").setup()
 
     require("mason-lspconfig").setup({
+      automatic_enable = false, -- A configuração abaixo controla os servidores, inclusive Java.
       ensure_installed = {
         "clangd",
         "html",
@@ -23,28 +24,24 @@ return {
         "lua_ls",
         "arduino_language_server",
         "sqls",
---        "jdtls",
+        "jdtls",
         "pyright",
       },
     })
 
     local capabilities = require("cmp_nvim_lsp").default_capabilities()
-    local navic = require("nvim-navic")
-
-    local function on_attach(client, bufnr)
-      if client.server_capabilities.documentSymbolProvider then
-        navic.attach(client, bufnr)
-      end
-      
-      if client.server_capabilities.inlayHintProvider then
-        vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-      end
-    end
-
-    vim.api.nvim_create_autocmd("FileType", {
-      pattern = "java",
+    vim.api.nvim_create_autocmd("LspAttach", {
+      group = vim.api.nvim_create_augroup("ChepLspAttach", { clear = true }),
       callback = function(args)
-        vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if not client then return end
+        if client.server_capabilities.documentSymbolProvider then
+          local navic = require("nvim-navic")
+          if not navic.is_available(args.buf) then navic.attach(client, args.buf) end
+        end
+        if client.server_capabilities.inlayHintProvider then
+          vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+        end
       end,
     })
 
@@ -84,12 +81,12 @@ return {
       "ols",
       "lua_ls",
       "pyright",
+      "sqls",
     }
 
     for _, server in ipairs(servers) do
       vim.lsp.config(server, {
         capabilities = capabilities,
-        on_attach = on_attach,
         settings = server_settings[server] or {},
       })
       vim.lsp.enable(server)
@@ -98,7 +95,6 @@ return {
     -- Arduino
     vim.lsp.config("arduino_language_server", {
       capabilities = capabilities,
-      on_attach = on_attach,
       cmd = {
         "arduino-language-server",
         "-cli", "arduino-cli",

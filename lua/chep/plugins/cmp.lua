@@ -1,6 +1,7 @@
 return {
     "hrsh7th/nvim-cmp",
     dependencies = {
+      "windwp/nvim-autopairs",
       "hrsh7th/cmp-nvim-lsp",
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
@@ -17,6 +18,12 @@ return {
         snippet = { expand = function(args) luasnip.lsp_expand(args.body) end },
         completion = { completeopt = "menu,menuone,noinsert" },
         mapping = cmp.mapping.preset.insert({
+          ["<C-l>"] = cmp.mapping(function(fallback)
+            if luasnip.expand_or_jumpable() then luasnip.expand_or_jump() else fallback() end
+          end, { "i", "s" }),
+          ["<C-h>"] = cmp.mapping(function(fallback)
+            if luasnip.jumpable(-1) then luasnip.jump(-1) else fallback() end
+          end, { "i", "s" }),
           ["<Tab>"] = cmp.mapping.select_next_item(),
           ["<S-Tab>"] = cmp.mapping.select_prev_item(),
           ["<CR>"] = cmp.mapping.confirm({ select = true }),
@@ -30,6 +37,8 @@ return {
           { name = "path", priority = 250 },
         }),
       })
+      local autopairs = require("nvim-autopairs.completion.cmp")
+      cmp.event:on("confirm_done", autopairs.on_confirm_done())
     end
   }
 

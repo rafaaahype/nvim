@@ -1,18 +1,25 @@
 return {
   "nvim-treesitter/nvim-treesitter",
+  branch = "main",
+  lazy = false,
   build = ":TSUpdate",
-  event = { "BufReadPost", "BufNewFile" },
   config = function()
-    local status, ts = pcall(require, "nvim-treesitter.configs")
-    if not status then return end
+    local ts = require("nvim-treesitter")
+    ts.setup({})
+    ts.install({ "javascript", "typescript", "tsx", "html", "css", "c", "cpp", "lua", "odin", "python", "java", "sql", "vim", "vimdoc" })
+    vim.treesitter.language.register("cpp", "arduino")
 
-    ts.setup({
-      ensure_installed = { "javascript", "typescript", "html", "css", "c", "lua_ls", "ols" },
-      highlight = {
-        enable = true,
-        additional_vim_regex_highlighting = false,
-      },
-      indent = { enable = true },
+    local function attach(buf)
+      if vim.bo[buf].buftype ~= "" then return end
+      local ok = pcall(vim.treesitter.start, buf)
+      if ok then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
+    end
+
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("ChepTreesitter", { clear = true }),
+      callback = function(args) attach(args.buf) end,
     })
-  end
+  end,
 }

@@ -28,7 +28,7 @@ return {
           footer = function()
             local version = vim.version()
             local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
-            local plugins = #vim.api.nvim_get_runtime_file("", true)
+            local plugins = require("lazy").stats().count
 
             return {
               "❤ rafinha gameplays ltda ❤",

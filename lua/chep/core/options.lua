@@ -13,3 +13,9 @@ vim.g.live_server = {
   port = 5500,
   browser = nil,
 }
+
+-- Desativar o netrw antes de carregar os plugins do explorador.
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+vim.g.maplocalleader = "="
+vim.filetype.add({ extension = { ino = "arduino", odin = "odin" } })

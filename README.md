@@ -38,8 +38,9 @@ Observações: A depender do emulador de terminal que você use, alguns dos atal
 
 ### Como Instalar
 Para instalar no seu computador esta configuração, será necessário que a sua máquina possua os seguintes softwares instalados previamente nela:
-* Neovim (v0.8+)
+* Neovim (v0.12+)
 * Git
+* tree-sitter-cli (0.26.1+; instalado pelo gerenciador de pacotes)
 * GCC ou CLang
 * Ripgrep
 * Fd-find
@@ -92,7 +93,7 @@ git clone https://github.com/rafaaahype/nvim-chep-config
 
 Observação! Antes de executar o código a seguir, caso você já tenha usado previamente alguma outra configuração de Neovim e queria substituir por esta, lembre-se de utilizar: 
 ```bash
-rm -rf ~/.config/nvim
+mv ~/.config/nvim ~/.config/nvim.backup
 ```
 
 Renomeie o nome do repositório para ```nvim```:
@@ -103,6 +104,14 @@ mv nvim-chep-config/ nvim/
 ---
 
 ## Como Utilizar
+
+Consulte [ATALHOS_E_COMANDOS.txt](ATALHOS_E_COMANDOS.txt) para os atalhos,
+comandos, dependências e instruções de uso de todos os plugins.
+O leader é `=`. Use `:Lazy` para plugins e `:Mason` para servidores e adaptadores.
+
+A configuração do Treesitter usa a API da branch `main` e requer Neovim 0.12+.
+Os comandos de instalação acima dependem da versão disponível na distribuição;
+confira `nvim --version` e `tree-sitter --version` antes de iniciar.
 
 
 ---

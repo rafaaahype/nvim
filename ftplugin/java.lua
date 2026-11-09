@@ -1,29 +1,27 @@
-local home = os.getenv("HOME")
-local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
-local workspace_dir = home .. "/.local/share/nvim/site/java-workspaces/" .. project_name
+local jdtls = require("jdtls")
+local root_dir = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml", "build.gradle", "build.gradle.kts" })
+  or vim.fn.expand("%:p:h")
+local project_name = vim.fn.fnamemodify(root_dir, ":t") .. "-" .. vim.fn.sha256(root_dir):sub(1, 12)
+local workspace_dir = vim.fn.stdpath("data") .. "/site/java-workspaces/" .. project_name
 
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
--- ==================== 1. BUSCA DOS ADAPTADORES DE DEBUG ====================
 local bundles = {}
 local mason_path = vim.fn.stdpath("data") .. "/mason/packages"
 
--- Busca o debug adapter (O false, true no final garante que retorne uma tabela Lua)
 local java_debug_path = vim.fn.glob(mason_path .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar", false, true)
 if java_debug_path[1] then
   table.insert(bundles, java_debug_path[1])
 end
 
--- Busca o test adapter
 local java_test_path = vim.fn.glob(mason_path .. "/vscode-java-test/server/*.jar", false, true)
 for _, jar in ipairs(java_test_path) do
   table.insert(bundles, jar)
 end
 
--- ==================== 2. CONFIGURAÇÃO DO SERVIDOR ====================
 local config = {
-  cmd = { "/usr/bin/jdtls", "-data", workspace_dir },
-  root_dir = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml", "build.gradle" }),
+  cmd = { "jdtls", "-data", workspace_dir },
+  root_dir = root_dir,
   capabilities = capabilities,
   settings = {
     java = {
@@ -40,9 +38,8 @@ local config = {
   on_attach = function(client, bufnr)
     -- Somente carrega o DAP do JDTLS se o nvim-dap principal existir
     local dap_is_ready, _ = pcall(require, "dap")
-    if dap_is_ready then
+    if dap_is_ready and #java_debug_path > 0 then
       require("jdtls").setup_dap({ hotcodereplace = "auto" })
-      require("jdtls.dap").setup_dap_main_class_configs()
     end
   end,
 }
@@ -52,16 +49,17 @@ vim.keymap.set("n", "<leader>jo", require("jdtls").organize_imports, opts)
 vim.keymap.set("n", "<leader>jc", vim.lsp.buf.code_action, opts)
 vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { buffer = true, silent = true, desc = "Ver Erro" })
 
-require("jdtls").start_or_attach(config)
+if vim.fn.executable("jdtls") == 1 then
+  jdtls.start_or_attach(config)
+else
+  vim.notify("Java: instale jdtls com :MasonInstall jdtls.", vim.log.levels.WARN)
+end
 
--- ==================== 3. ATALHO F5 (COMPILA E EXECUTA NO TERMINAL) ====================
 vim.keymap.set("n", "<F5>", function()
   vim.cmd("write")
-  local root_dir = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml", "build.gradle" })
-  if not root_dir or root_dir == "" then root_dir = vim.fn.expand("%:p:h") end
 
   local package_name = ""
-  for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, 15, false)) do
+  for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
     local match = line:match("^%s*package%s+([%w_%.]+)%s*;")
     if match then package_name = match; break end
   end
@@ -72,16 +70,8 @@ vim.keymap.set("n", "<F5>", function()
   local source_flag = has_src and "-sourcepath src" or ""
   local find_path = has_src and "src" or "."
 
-  local cmd = string.format("cd %q && mkdir -p bin && javac %s -d bin $(find %s -type f -name \"*.java\") && java -cp bin %s", root_dir, source_flag, find_path, full_class_name)
-
-  local code_win = vim.api.nvim_get_current_win()
-  vim.cmd("botright 15new")
-  vim.fn.termopen(cmd)
-  vim.cmd("startinsert")
-
-  vim.api.nvim_create_autocmd("BufWipeout", {
-    buffer = vim.api.nvim_get_current_buf(),
-    once = true,
-    callback = function() if vim.api.nvim_win_is_valid(code_win) then vim.api.nvim_set_current_win(code_win) end end,
-  })
+  local cmd = "mkdir -p bin && find " .. vim.fn.shellescape(find_path)
+    .. " -type f -name '*.java' -print0 | xargs -0 javac " .. source_flag
+    .. " -d bin && java -cp bin " .. vim.fn.shellescape(full_class_name)
+  require("chep.core.runner").terminal(cmd, root_dir, 15)
 end, { buffer = true, silent = true, desc = "Compilar e Executar Java" })

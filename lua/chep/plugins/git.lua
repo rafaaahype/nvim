@@ -35,6 +35,8 @@ return {
         desc = "Abrir Neogit",
       })
 
+      vim.keymap.set("n", "<C-g>s", neogit.open, { desc = "Abrir Neogit" })
+
       vim.keymap.set("n", "<leader>gd", ":DiffviewOpen<CR>")
       vim.keymap.set("n", "<leader>gq", ":DiffviewClose<CR>")
     end,

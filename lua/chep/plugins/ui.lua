@@ -11,7 +11,9 @@ return {
 
   {
     "sunjon/stylish.nvim",
-
+    cond = function()
+      return vim.fn.executable("xdotool") == 1 and vim.fn.executable("xwininfo") == 1
+    end,
     lazy = false,
     priority = 1000,
 
@@ -32,15 +34,14 @@ return {
         transparent_background = true,
 
         integrations = {
-          lualine = true,
           bufferline = true,
         },
       })
 
       vim.cmd.colorscheme("catppuccin")
 
-      vim.cmd([[highlight IndentBlanklineIndent guifg=#313244]])
-      vim.cmd([[highlight IndentBlanklineScope guifg=#f5c2e7]])
+      vim.cmd([[highlight IblIndent guifg=#313244]])
+      vim.cmd([[highlight IblScope guifg=#f5c2e7]])
     end,
   },
 
