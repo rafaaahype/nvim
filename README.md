@@ -105,9 +105,13 @@ mv nvim-chep-config/ nvim/
 
 ## Como Utilizar
 
-Consulte [ATALHOS_E_COMANDOS.txt](ATALHOS_E_COMANDOS.txt) para os atalhos,
-comandos, dependências e instruções de uso de todos os plugins.
 O leader é `=`. Use `:Lazy` para plugins e `:Mason` para servidores e adaptadores.
+
+Use `F5` no arquivo para compilar/executar. A saída abre em um terminal com
+entrada de teclado ativa, permitindo responder ao programa. Use `Ctrl+Q` para
+fechar a saída e voltar ao código, mesmo com o NvimTree aberto. Também é possível
+sair do modo de entrada com `Ctrl+\`, seguido de `Ctrl+N`, e usar `:close`.
+O terminal permanece aberto após o programa terminar para consultar a saída.
 
 A configuração do Treesitter usa a API da branch `main` e requer Neovim 0.12+.
 Os comandos de instalação acima dependem da versão disponível na distribuição;
