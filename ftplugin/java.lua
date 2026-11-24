@@ -19,6 +19,15 @@ for _, jar in ipairs(java_test_path) do
   table.insert(bundles, jar)
 end
 
+local java_configuration = { updateBuildConfiguration = "interactive" }
+local jdk_path = "/usr/lib/jvm/java-27-openjdk"
+local jdk_sources = vim.fn.stdpath("data") .. "/java-sources/openjdk-27.zip"
+if vim.uv.fs_realpath("/usr/lib/jvm/default") == jdk_path and vim.fn.filereadable(jdk_sources) == 1 then
+  java_configuration.runtimes = {
+    { name = "JavaSE-27", path = jdk_path, sources = jdk_sources, default = true },
+  }
+end
+
 local config = {
   cmd = { "jdtls", "-data", workspace_dir },
   root_dir = root_dir,
@@ -26,16 +35,27 @@ local config = {
   settings = {
     java = {
       eclipse = { downloadSources = true },
-      configuration = { updateBuildConfiguration = "interactive" },
+      configuration = java_configuration,
       maven = { downloadSources = true },
       project = { sourcePaths = { "src" } },
+      referencesCodeLens = { enabled = true, includeFields = false },
+      implementationCodeLens = "none",
+      inlayHints = {
+        parameterNames = { enabled = "all" },
+        variableTypes = { enabled = false },
+        parameterTypes = { enabled = false },
+        formatParameters = { enabled = false },
+      },
       completion = { importOrder = { "java", "javax", "com", "org" } },
     },
   },
   init_options = {
     bundles = bundles,
   },
-  on_attach = function(client, bufnr)
+  on_attach = function(_, bufnr)
+    vim.lsp.codelens.enable(true, { bufnr = bufnr })
+    vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+
     -- Somente carrega o DAP do JDTLS se o nvim-dap principal existir
     local dap_is_ready, _ = pcall(require, "dap")
     if dap_is_ready and #java_debug_path > 0 then
