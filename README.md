@@ -88,17 +88,12 @@ mkdir -p ~/.config/ && cd ~/.config/
 ```
 E depois clonar este repositório:
 ```bash
-git clone https://github.com/rafaaahype/nvim-chep-config
+git clone https://github.com/rafaaahype/nvim
 ```
 
 Observação! Antes de executar o código a seguir, caso você já tenha usado previamente alguma outra configuração de Neovim e queria substituir por esta, lembre-se de utilizar: 
 ```bash
 mv ~/.config/nvim ~/.config/nvim.backup
-```
-
-Renomeie o nome do repositório para ```nvim```:
-```bash
-mv nvim-chep-config/ nvim/
 ```
 
 ---
